@@ -102,6 +102,29 @@ ul, ol { margin: 0; }
   padding: calc(18px + var(--sat)) 20px calc(120px + var(--sab));
   animation: screenIn .42s cubic-bezier(.22,.7,.24,1) both;
 }
+.boot-screen {
+  min-height: 78vh;
+  min-height: 78dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 24px 18px; gap: 0;
+}
+.boot-word {
+  font-family: var(--serif); font-size: 26px; letter-spacing: .3em; color: var(--cocoa); margin-bottom: 22px;
+}
+.boot-spinner {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 2px solid rgba(198,141,128,.22); border-top-color: var(--rose-deep);
+  animation: bootSpin 1s linear infinite; margin-bottom: 15px;
+}
+@keyframes bootSpin { to { transform: rotate(360deg); } }
+.boot-message { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.boot-help { display: none; font-size: 12px; line-height: 1.6; color: var(--brown); max-width: 320px; margin-top: 12px; }
+.boot-static-note { font-size: 10.5px; line-height: 1.55; color: var(--muted-2); max-width: 290px; margin-top: 14px; }
+.boot-retry {
+  display: none; min-height: 46px; margin-top: 16px; padding: 0 22px;
+  align-items: center; justify-content: center; border-radius: 15px;
+  background: var(--cocoa); color: var(--warm-white); font-size: 12px; font-weight: 700;
+}
 @keyframes screenIn {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
@@ -726,10 +749,10 @@ ul, ol { margin: 0; }
 .level-step.is-current .level-step__label { color: var(--cocoa); font-weight: 700; }
 
 /* ---------- Sheets & modals ---------- */
-#sheet-root { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+#sheet-root { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 300; pointer-events: none; }
 #sheet-root.is-open { pointer-events: auto; }
 .sheet-backdrop {
-  position: absolute; inset: 0;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   background: rgba(56, 38, 31, .38);
   backdrop-filter: blur(5px);
   opacity: 0;
@@ -960,7 +983,7 @@ ul, ol { margin: 0; }
 .tab__badge { position: absolute; top: 6px; right: 50%; margin-right: -16px; width: 6px; height: 6px; border-radius: 50%; background: var(--rose-deep); }
 
 /* ---------- Session overlay ---------- */
-.session-root { position: fixed; inset: 0; z-index: 200; display: none; }
+.session-root { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 200; display: none; }
 .session-root.is-open { display: block; }
 .session-shell {
   width: 100%; max-width: 480px; min-height: 100vh; min-height: 100dvh;
@@ -1165,7 +1188,14 @@ ul, ol { margin: 0; }
 <body>
   <div class="app-shell" id="appShell">
     <main class="screen" id="screen" aria-live="polite">
-      <div style="min-height:70dvh;display:grid;place-items:center;color:#967c6e;font-size:12px">Загружаем твою практику…</div>
+      <div class="boot-screen" id="bootScreen">
+        <div class="boot-word">BLOOM</div>
+        <div class="boot-spinner" aria-hidden="true"></div>
+        <p class="boot-message" id="bootMessage">Загружаем твою практику…</p>
+        <p class="boot-help" id="bootHelp"></p>
+        <p class="boot-static-note">Bloom — интерактивное приложение. Если через несколько секунд экран не изменился, откройте его по http-ссылке в Safari: предпросмотр в OneDrive и «Файлах» не запускает приложение.</p>
+        <button class="boot-retry" id="bootRetry" type="button" onclick="location.reload()">Обновить страницу</button>
+      </div>
     </main>
     <nav class="tabbar" id="tabbar" aria-label="Основная навигация"></nav>
   </div>
@@ -1174,9 +1204,41 @@ ul, ol { margin: 0; }
   <div class="session-root" id="session-root" aria-live="polite"></div>
   <noscript>
     <div style="position:fixed;inset:0;background:#fbf4ec;color:#543c33;display:grid;place-items:center;padding:24px;text-align:center;z-index:9999">
-      <p>Для работы Bloom включи JavaScript в настройках браузера.</p>
+      <div style="max-width:320px">
+        <p style="font-family:Georgia,serif;font-size:24px;margin:0 0 12px">Нужен JavaScript</p>
+        <p style="font-size:14px;line-height:1.55;margin:0">Откройте Bloom в Safari. Предпросмотр файлов в OneDrive или «Файлах» не запускает JavaScript, поэтому приложение не загрузится.</p>
+      </div>
     </div>
   </noscript>
+  <script>
+    /* ES5-сторож: если приложение не запустилось, экран не останется
+       бесконечно на «Загружаем…». */
+    (function () {
+      window.__BLOOM_READY__ = false;
+      var timer = null;
+      window.__showBloomBootError = function () {
+        if (window.__BLOOM_READY__) return;
+        var message = document.getElementById('bootMessage');
+        var help = document.getElementById('bootHelp');
+        var retry = document.getElementById('bootRetry');
+        var spinner = document.querySelector('.boot-spinner');
+        if (message) message.textContent = 'Не удалось запустить приложение';
+        if (help) {
+          help.style.display = 'block';
+          help.innerHTML = 'На iPhone откройте файл именно в Safari — предпросмотр в OneDrive, «Файлах» или мессенджере не выполняет JavaScript. Если вы уже в Safari, обновите страницу. Для работы приложения должен быть включён JavaScript.';
+        }
+        if (retry) retry.style.display = 'inline-flex';
+        if (spinner) spinner.style.display = 'none';
+      };
+      window.addEventListener('error', function () {
+        if (!window.__BLOOM_READY__) setTimeout(window.__showBloomBootError, 120);
+      });
+      timer = setTimeout(window.__showBloomBootError, 7000);
+      window.__clearBloomBootTimer = function () {
+        if (timer) clearTimeout(timer);
+      };
+    })();
+  </script>
   <script>
 /* Bloom — данные тренировок, упражнений и недельного плана.
    Все движения подобраны без ударной нагрузки на пятки. */
@@ -4434,6 +4496,8 @@ ul, ol { margin: 0; }
     return String(str == null ? '' : str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
   function pct(a, b) { return b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0; }
+  function dashValue(value) { return value == null || value === '' ? '—' : value; }
+  function emptyValue(value) { return value == null ? '' : value; }
   function fmtTime(iso) {
     const d = new Date(iso);
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -4748,7 +4812,8 @@ ul, ol { margin: 0; }
 
   function renderNextActivity(next) {
     const isYoga = next.plan.kind === 'yoga';
-    const title = isYoga ? 'Йога' : D.WORKOUTS[next.plan.workoutId]?.title || next.plan.label;
+    const nextWorkoutData = next.plan.workoutId ? D.WORKOUTS[next.plan.workoutId] : null;
+    const title = isYoga ? 'Йога' : (nextWorkoutData && nextWorkoutData.title) || next.plan.label;
     const sub = `${dayPeriodLabel(next.date)} · ${isYoga ? 'внешнее занятие' : next.plan.window}`;
     return `<button class="card next-card" data-action="open-day" data-date="${S.dateKey(next.date)}" style="width:100%;text-align:left">
       ${teacherAvatarMini(isYoga ? '' : 'next-card__icon--rose')}
@@ -4933,68 +4998,3 @@ ul, ol { margin: 0; }
         <div class="section-head"><h2 class="h2">Стаканы дня</h2><span class="tiny">цель: ${targetGlasses} ${W.plural(targetGlasses, ['стакан', 'стакана', 'стаканов'])}</span></div>
         <div class="card card-pad">
           <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:flex-end;justify-content:center;min-height:42px">${glassMarks}</div>
-          <p class="body-sm" style="text-align:center;margin-top:13px">${total ? `До цели осталось ${Math.max(0, goal - total)} мл` : 'Один стакан — уже начало. Сделай первый глоток.'}</p>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <h2 class="h2">Сегодня</h2>
-          <button class="section-link" data-action="open-water-settings">Настроить</button>
-        </div>
-        <div class="card card-pad">
-          ${entries.length ? `<div class="water-journal">${entries.map((e) => `<div class="water-entry">
-            <div class="water-entry__icon">${icon('water', 16)}</div>
-            <div><div class="water-entry__ml">${e.ml} мл</div><div class="water-entry__time">${fmtTime(e.time)}</div></div>
-            <button class="water-entry__del" data-action="delete-water" data-id="${e.id}" aria-label="Удалить запись">${icon('trash', 16)}</button>
-          </div>`).join('')}</div>` : `<p class="body-sm" style="text-align:center;padding:14px 0">Пока пусто. Добавь первый стакан — и начнём.</p>`}
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head"><h2 class="h2">Последние 7 дней</h2><span class="tiny">цель ${goal} мл</span></div>
-        <div class="card card-pad">
-          <div class="water-history">
-            ${history.map((h) => {
-              const height = Math.max(5, Math.round((h.total / maxHistory) * 94));
-              const isToday = h.key === S.todayKey();
-              return `<div class="water-bar-col ${isToday ? 'is-today' : ''}">
-                <span class="water-bar-col__val">${h.total ? Math.round(h.total / 100) / 10 + 'л' : '—'}</span>
-                <div class="water-bar" style="height:${height}%"><div class="water-bar__fill" style="height:${h.total ? 100 : 0}%"></div></div>
-                <span class="water-bar-col__label">${days[h.date.getDay()]}</span>
-              </div>`;
-            }).join('')}
-          </div>
-          <div class="divider"></div>
-          <div class="row row--between"><span class="body-sm">Среднее за неделю</span><strong class="serif" style="font-size:17px">${Math.round(history.reduce((a, h) => a + h.total, 0) / 7)} мл</strong></div>
-        </div>
-      </section>
-      <div style="height:8px"></div>`;
-  }
-  function bigGlassSvg(percent) {
-    const fillHeight = Math.max(0, (Math.min(100, percent) / 100) * 130);
-    const y = 145 - fillHeight;
-    return `<svg viewBox="0 0 120 160" role="img" aria-label="Заполнение стакана ${percent}%">
-      <defs>
-        <clipPath id="cupClip"><path d="M23 15 H97 L88 145 Q87 152 80 152 H40 Q33 152 32 145 Z"/></clipPath>
-        <linearGradient id="waterFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b9d3cb"/><stop offset="100%" stop-color="#7fa79e"/></linearGradient>
-      </defs>
-      <path d="M23 15 H97 L88 145 Q87 152 80 152 H40 Q33 152 32 145 Z" fill="rgba(255,255,255,.38)" stroke="#8ca49d" stroke-width="1.7"/>
-      <g clip-path="url(#cupClip)">
-        <rect x="20" y="${y}" width="80" height="${fillHeight.toFixed(1)}" fill="url(#waterFill)" opacity=".88"/>
-        ${fillHeight > 0 ? `<path d="M20 ${y + 4} Q35 ${y - 2} 50 ${y + 3} T80 ${y + 2} T110 ${y + 4} V${(y + fillHeight).toFixed(1)} H20Z" fill="#a9c9c0" opacity=".7" class="glass-wave"/>` : ''}
-        <ellipse cx="48" cy="60" rx="12" ry="22" fill="#ffffff" opacity=".16"/>
-        <circle cx="66" cy="94" r="3.4" fill="#fff" opacity=".22"/><circle cx="60" cy="82" r="1.8" fill="#fff" opacity=".2"/>
-        <g class="glass-bubbles" fill="#fff" opacity=".3">
-          <circle cx="58" cy="126" r="2.4"/><circle cx="70" cy="113" r="1.6"/><circle cx="63" cy="101" r="1.2"/>
-        </g>
-      </g>
-      <path d="M23 15 H97" stroke="#b4c8c0" stroke-width="3" stroke-linecap="round"/>
-      <text x="60" y="84" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#4f6258" font-weight="600">${percent}%</text>
-      <text x="60" y="101" text-anchor="middle" font-family="Avenir Next, sans-serif" font-size="7.5" letter-spacing="1.2" fill="#65786e">ЦЕЛЬ ДНЯ</text>
-    </svg>`;
-  }
-
-  /* ==========================================================
-     Прогресс
-     ========================================================== */
