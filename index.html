@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0F4C5C" />
+  <title>Фитнес-План • 85 → 75 кг</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: {
+            brand: {
+              teal: '#0F4C5C', tealDark: '#09323D', tealLight: '#1A6B80',
+              coral: '#F25C54', coralDark: '#D9433B', mint: '#E6F4F1', surface: '#F4F7F8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #DDE5E8; color: #0F172A;
+      -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none;
+    }
+
+    .iphone-container {
+      max-width: 430px; min-height: 100dvh; margin: 0 auto;
+      background-color: #F4F7F8; display: flex; flex-direction: column;
+      position: relative; box-shadow: 0 20px 60px rgba(9, 50, 61, 0.18);
+    }
+
+    .safe-top { padding-top: max(12px, var(--sat)); }
+    .main-content-pad { padding-bottom: calc(128px + var(--sab)); }
+    .bottom-nav-safe { padding-bottom: calc(28px + var(--sab)); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .svg-stage {
+      width: 100%; aspect-ratio: 360 / 220; border-radius: 18px; overflow: hidden;
+      background: linear-gradient(180deg, #EAF3F6 0%, #F8FAFC 72%, #E2ECEF 100%);
+      border: 1px solid rgba(15, 76, 92, 0.12); position: relative;
+    }
+    .svg-stage svg { width: 100%; height: 100%; display: block; }
+
+    @keyframes coachBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+    @keyframes coachLift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes coachPulse { 0%,100% { opacity: .35; transform: scale(.95); } 50% { opacity: .9; transform: scale(1.12); } }
+    @keyframes arrowFlow { 0%,100% { opacity: .45; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+    @keyframes coachBreath { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+    @keyframes punchSwing { 0%,100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
+    @keyframes timerRingPulse {
+      0% { box-shadow: 0 0 0 0 rgba(242,92,84,.45); }
+      70% { box-shadow: 0 0 0 14px rgba(242,92,84,0); }
+      100% { box-shadow: 0 0 0 0 rgba(242,92,84,0); }
+    }
+
+    .anim-bounce { animation: coachBounce 2.1s ease-in-out infinite; transform-origin: center; }
+    .anim-lift { animation: coachLift 2.2s ease-in-out infinite; transform-origin: center; }
+    .anim-breath { animation: coachBreath 3.2s ease-in-out infinite; transform-origin: center bottom; }
+    .anim-punch { animation: punchSwing 1.1s ease-in-out infinite; }
+    .muscle-glow { animation: coachPulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .arrow-anim { animation: arrowFlow 1.6s ease-in-out infinite; }
+    .timer-pulse { animation: timerRingPulse 1.6s infinite; }
+
+    .phase-start .pose-peak { opacity: .22; }
+    .phase-start .pose-start { opacity: 1; }
+    .phase-peak .pose-start { opacity: .22; }
+    .phase-peak .pose-peak { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-bounce, .anim-lift, .anim-breath, .anim-punch,
+      .muscle-glow, .arrow-anim, .timer-pulse { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="iphone-container">
+
+    <!-- Всплывающее уведомление -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[390px] transform -translate-y-28 opacity-0 transition-all duration-300 pointer-events-none">
+      <div class="bg-brand-tealDark text-white px-4 py-3 rounded-2xl shadow-2xl border border-brand-tealLight flex items-center gap-2.5">
+        <i class="fa-solid fa-circle-check text-brand-coral text-base shrink-0"></i>
+        <span id="toastText" class="text-xs font-semibold">Готово!</span>
+      </div>
+    </div>
+
+    <!-- Модальное окно позы тренера (flex добавляется/убирается в JS) -->
+    <div id="zoomModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md items-center justify-center p-4" onclick="closeZoomModal()">
+      <div class="w-full max-w-[400px] bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+        <div class="bg-brand-teal text-white px-4 py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-teal-200">Биомеханика • Тренер</div>
+            <h3 id="zoomTitle" class="text-sm font-extrabold truncate">Упражнение</h3>
+          </div>
+          <button aria-label="Закрыть" onclick="closeZoomModal()" class="w-9 h-9 rounded-full bg-white/15 active:bg-white/30 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="p-4 bg-brand-surface space-y-3">
+          <div id="zoomSvgHost" class="svg-stage shadow-md"></div>
+
+          <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80">
+            <button onclick="setZoomPhase('auto')" id="phaseBtnAuto" class="py-2 rounded-xl text-[11px] font-extrabold bg-brand-teal text-white">
+              <i class="fa-solid fa-arrows-rotate mr-1"></i>Анимация
+            </button>
+            <button onclick="setZoomPhase('start')" id="phaseBtnStart" class="py-2 rounded-xl text-[11px] font-bold text-slate-600">1. Старт</button>
+            <button onclick="setZoomPhase('peak')" id="phaseBtnPeak" class="py-2 rounded-xl text-[11px] font-bold text-slate-600">2. Пик</button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+            <div id="zoomMuscles" class="text-[11px] font-extrabold uppercase tracking-wider text-brand-coral"></div>
+            <ul id="zoomSteps" class="space-y-1.5 text-xs text-slate-700 leading-relaxed"></ul>
+            <div id="zoomTip" class="text-[11px] text-rose-700 bg-rose-50 px-3 py-2 rounded-xl mt-2"></div>
+          </div>
+        </div>
+
+        <div class="px-4 py-3 bg-white border-t border-slate-100 flex items-center gap-2">
+          <button id="zoomTimerBtn" onclick="startTimerFromZoom()" class="flex-1 py-3 px-4 rounded-2xl bg-brand-coral active:bg-brand-coralDark text-white font-extrabold text-xs flex items-center justify-center gap-2">
+            <i class="fa-solid fa-stopwatch"></i> Запустить в таймере
+          </button>
+          <button onclick="closeZoomModal()" class="py-3 px-4 rounded-2xl bg-slate-100 text-slate-800 font-bold text-xs">Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Шапка -->
+    <header class="bg-gradient-to-r from-brand-tealDark via-brand-teal to-brand-tealLight text-white safe-top px-4 pb-3 sticky top-0 z-30 shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-white/15 border-2 border-brand-coral overflow-hidden shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+              <defs>
+                <linearGradient id="hdrBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1A6B80"/><stop offset="100%" stop-color="#09323D"/>
+                </linearGradient>
+              </defs>
+              <rect width="64" height="64" fill="url(#hdrBg)"/>
+              <path d="M38 14 C48 12, 52 24, 47 34 C44 27, 41 21, 37 19 Z" fill="#5C3A21"/>
+              <circle cx="38" cy="15" r="2.5" fill="#F25C54"/>
+              <rect x="28" y="31" width="8" height="8" rx="3" fill="#F3C1A0"/>
+              <circle cx="31" cy="23" r="10" fill="#F6C9AA"/>
+              <path d="M21 22 C21 13, 41 13, 41 22 C38 17, 25 17, 21 22 Z" fill="#5C3A21"/>
+              <circle cx="28" cy="23" r="1.3" fill="#1E293B"/><circle cx="34" cy="23" r="1.3" fill="#1E293B"/>
+              <path d="M28 27 Q31 30 34 27" stroke="#D9433B" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <path d="M16 58 C17 43, 23 38, 32 38 C41 38, 47 43, 48 58 Z" fill="#0F4C5C"/>
+              <path d="M20 42 L25 58 M44 42 L39 58" stroke="#F25C54" stroke-width="3" stroke-linecap="round"/>
+              <path d="M32 38 L32 58" stroke="#09323D" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-[17px] font-black tracking-tight leading-tight truncate">Фитнес-План • 85 → 75 кг</h1>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="headerDateText" class="text-[11px] font-medium text-teal-100 truncate">—</span>
+            </div>
+          </div>
+        </div>
+        <button aria-label="Открыть прогресс" onclick="switchTab('progress')" class="bg-white/12 active:bg-white/25 border border-white/15 rounded-2xl px-2.5 py-1.5 flex items-center gap-2 shrink-0">
+          <div class="text-right">
+            <div class="text-[9px] font-bold uppercase text-teal-200 leading-none">Вес</div>
+            <div class="text-xs font-extrabold leading-tight mt-0.5"><span id="hdrWeight">85.0</span> кг</div>
+          </div>
+          <span id="hdrPct" class="w-7 h-7 rounded-xl bg-brand-coral text-white font-black text-[10px] flex items-center justify-center">0%</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 main-content-pad">
+
+      <!-- ==================== ВКЛАДКА 1: СЕГОДНЯ ==================== -->
+      <section id="viewToday" class="space-y-4">
+        <div class="bg-brand-tealDark px-3 py-2.5 shadow-inner">
+          <div id="dayPillsRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        </div>
+
+        <div class="px-4 space-y-4">
+          <div class="bg-gradient-to-br from-brand-tealDark to-brand-teal text-white rounded-3xl p-4 shadow-md space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="dayBadge" class="px-2.5 py-1 rounded-full bg-brand-coral text-white text-[10px] font-extrabold uppercase tracking-wide">День недели</span>
+              <span id="dayDuration" class="px-2.5 py-1 rounded-full bg-white/15 text-teal-50 text-[11px] font-semibold">30 мин</span>
+            </div>
+            <div>
+              <h2 id="dayTitle" class="text-lg font-black leading-snug">Название тренировки</h2>
+              <p id="dayDesc" class="text-xs text-teal-100 mt-1 leading-relaxed">Описание</p>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-3 border border-white/10 text-[11px] text-teal-50 leading-relaxed flex items-start gap-2">
+              <i class="fa-solid fa-comment-dots text-brand-coral text-sm mt-0.5 shrink-0"></i>
+              <span id="dayCoachNote">Совет тренера</span>
+            </div>
+            <div id="dayHeroActions" class="flex items-center gap-2 pt-0.5"></div>
+          </div>
+
+          <!-- Вода за день (добавлено) -->
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-teal">
+                <i class="fa-solid fa-droplet text-brand-coral mr-1"></i>Вода за день
+              </span>
+              <span id="waterCount" class="text-[11px] font-bold text-slate-600">0 / 8</span>
+            </div>
+            <div id="waterDots" class="grid grid-cols-8 gap-1.5"></div>
+          </div>
+
+          <div id="weekCard" class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-teal">
+                <i class="fa-solid fa-fire text-brand-coral mr-1"></i>Неделя прогрессии
+              </span>
+              <span id="weekSummaryText" class="text-[11px] font-bold text-slate-600">40с / 20с • 4 кр.</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5" id="weekButtonsRow">
+              <button onclick="setWeek(1)" data-w="1" class="w-pill py-2.5 rounded-xl text-xs font-extrabold">Нед 1</button>
+              <button onclick="setWeek(2)" data-w="2" class="w-pill py-2.5 rounded-xl text-xs font-extrabold">Нед 2</button>
+              <button onclick="setWeek(3)" data-w="3" class="w-pill py-2.5 rounded-xl text-xs font-extrabold">Нед 3</button>
+              <button onclick="setWeek(4)" data-w="4" class="w-pill py-2.5 rounded-xl text-xs font-extrabold">Нед 4</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-black text-slate-900">Упражнения с тренером</h3>
+              <p class="text-[11px] text-slate-500">Нажми на тренера, чтобы разобрать фазы движения</p>
+            </div>
+            <span id="dayExCounter" class="px-3 py-1 rounded-full bg-brand-mint text-brand-teal font-extrabold text-xs">0 / 5</span>
+          </div>
+
+          <div id="exerciseCardsList" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== ВКЛАДКА 2: ТАЙМЕР ==================== -->
+      <section id="viewTimer" class="hidden px-4 pt-4 space-y-4">
+        <div class="bg-white rounded-2xl p-1.5 border border-slate-200/80 shadow-sm grid grid-cols-3 gap-1.5">
+          <button onclick="setTimerDay(1)" data-td="1" class="td-pill py-2.5 rounded-xl text-xs font-extrabold">Пн • Трен А</button>
+          <button onclick="setTimerDay(3)" data-td="3" class="td-pill py-2.5 rounded-xl text-xs font-extrabold">Ср • Трен Б</button>
+          <button onclick="setTimerDay(5)" data-td="5" class="td-pill py-2.5 rounded-xl text-xs font-extrabold">Пт • Трен В</button>
+        </div>
+
+        <div id="timerBox" class="rounded-3xl p-4 bg-brand-teal text-white shadow-lg space-y-3 transition-colors duration-300">
+          <div class="flex items-center justify-between gap-2">
+            <span id="timerPhaseLabel" class="px-3 py-1 rounded-full bg-white/20 text-[11px] font-extrabold uppercase tracking-wider">ГОТОВНОСТЬ</span>
+            <div class="flex items-center gap-2">
+              <span id="timerRoundLabel" class="text-xs font-extrabold bg-black/20 px-2.5 py-1 rounded-full">Круг 1 / 4</span>
+              <button aria-label="Звук" onclick="toggleSound()" id="soundBtn" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center">
+                <i class="fa-solid fa-volume-high text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="timerSvgStage" class="svg-stage shadow-inner cursor-pointer" onclick="openTimerExerciseZoom()"></div>
+
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <div class="min-w-0 flex-1">
+              <div id="timerExProgress" class="text-[11px] font-bold uppercase text-white/80">Упражнение 1 из 5</div>
+              <h3 id="timerExTitle" class="text-base font-black leading-tight mt-0.5">1. Приседания с коленом</h3>
+            </div>
+            <div class="bg-black/20 px-3.5 py-2 rounded-2xl shrink-0">
+              <div id="timerClockDisplay" class="text-3xl font-black tabular-nums leading-none">00:40</div>
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden">
+            <div id="timerBarFill" class="h-full bg-white transition-all duration-300" style="width: 100%"></div>
+          </div>
+
+          <div id="timerExHint" class="bg-black/15 rounded-2xl px-3.5 py-2.5 text-xs text-white/95 leading-relaxed">Подсказка по технике</div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="toggleTimerRun()" id="timerMainBtn" class="col-span-2 min-h-[52px] rounded-2xl bg-brand-coral active:bg-brand-coralDark text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+            <i class="fa-solid fa-play" id="timerMainIcon"></i><span id="timerMainText">Старт</span>
+          </button>
+          <button onclick="advanceTimerStep()" class="min-h-[52px] rounded-2xl bg-brand-teal active:bg-brand-tealDark text-white font-bold text-xs flex flex-col items-center justify-center gap-0.5">
+            <i class="fa-solid fa-forward-step"></i><span>Далее</span>
+          </button>
+          <button onclick="resetTimer(false)" class="min-h-[52px] rounded-2xl bg-white border border-slate-200 active:bg-slate-100 text-slate-800 font-bold text-xs flex flex-col items-center justify-center gap-0.5">
+            <i class="fa-solid fa-rotate-left"></i><span>Сброс</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-extrabold uppercase text-slate-400">Далее по плану</div>
+            <div id="timerNextLabel" class="text-xs font-extrabold text-slate-800 truncate mt-0.5">2. Обратные выпады</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-brand-mint text-brand-teal text-[11px] font-extrabold shrink-0">Нед <span id="timerWeekLabel">1</span></span>
+        </div>
+      </section>
+
+      <!-- ==================== ВКЛАДКА 3: ПРОГРЕСС ==================== -->
+      <section id="viewProgress" class="hidden px-4 pt-4 space-y-4">
+        <div class="bg-gradient-to-br from-brand-tealDark to-brand-teal text-white rounded-3xl p-4 shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-200">Маршрут: 85.0 → 75.0 кг</span>
+            <span id="progBadgePct" class="px-2.5 py-0.5 rounded-full bg-brand-coral text-white text-xs font-extrabold">0%</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <div>
+              <div class="text-2xl font-black">-<span id="progLostKg">0.0</span> <span class="text-sm font-semibold text-teal-100">кг ушло</span></div>
+              <div class="text-xs text-teal-100 mt-0.5">До цели: <strong id="progLeftKg" class="text-white">10.0</strong> кг</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase text-teal-200">Текущий</div>
+              <div id="progNowKg" class="text-xl font-black text-brand-coral">85.0 кг</div>
+            </div>
+          </div>
+          <div class="w-full h-3.5 bg-black/25 rounded-full overflow-hidden p-0.5">
+            <div id="progBarFill" class="h-full rounded-full bg-brand-coral transition-all duration-500" style="width: 3%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-weight-scale text-brand-coral"></i> Записать вес и замеры (см)
+          </h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200/80">
+              <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1" for="inpWeight">Вес (кг)</label>
+              <input type="number" inputmode="decimal" step="0.1" id="inpWeight" value="85.0" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-slate-900" />
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200/80">
+              <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1" for="inpWaist">Талия (см)</label>
+              <input type="number" inputmode="decimal" step="0.5" id="inpWaist" placeholder="88" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-slate-900" />
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200/80">
+              <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1" for="inpChest">Грудь (см)</label>
+              <input type="number" inputmode="decimal" step="0.5" id="inpChest" placeholder="102" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-slate-900" />
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200/80">
+              <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1" for="inpHips">Бёдра (см)</label>
+              <input type="number" inputmode="decimal" step="0.5" id="inpHips" placeholder="110" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-slate-900" />
+            </div>
+          </div>
+
+          <button onclick="saveMeasurementEntry()" class="w-full min-h-[48px] rounded-2xl bg-brand-teal active:bg-brand-tealDark text-white font-extrabold text-xs flex items-center justify-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i> Сохранить замер
+          </button>
+
+          <div id="measureDelta" class="text-[11px] text-slate-600 bg-slate-50 rounded-2xl px-3 py-2 leading-relaxed">Запиши 2+ замера — покажу динамику в см.</div>
+          <div id="historyList" class="space-y-2 max-h-40 overflow-y-auto"></div>
+        </div>
+
+        <!-- Ориентир по питанию (добавлено) -->
+        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-utensils text-brand-coral"></i> Ориентир на день
+          </h3>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-slate-50 rounded-2xl p-2.5 text-center border border-slate-100">
+              <div class="text-base font-black text-brand-teal leading-none">1600–1800</div>
+              <div class="text-[10px] font-bold text-slate-500 uppercase mt-1">ккал</div>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-2.5 text-center border border-slate-100">
+              <div class="text-base font-black text-brand-teal leading-none">110–130 г</div>
+              <div class="text-[10px] font-bold text-slate-500 uppercase mt-1">белок</div>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-2.5 text-center border border-slate-100">
+              <div class="text-base font-black text-brand-teal leading-none">8 000+</div>
+              <div class="text-[10px] font-bold text-slate-500 uppercase mt-1">шагов</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">Небольшой дефицит + силовые = сохраняем мышцы и убираем сантиметры. Белок в каждый приём пищи, 7–9 ч сна, 2 л воды.</p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-slate-900">Чек-лист 4 недель (Пн–Сб)</h3>
+            <span id="daysDoneCounter" class="text-[11px] font-extrabold text-brand-coral bg-rose-50 px-2.5 py-1 rounded-full">0 / 24</span>
+          </div>
+          <div id="fourWeekMatrix" class="space-y-2"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white/95 backdrop-blur-md border-t border-slate-200 bottom-nav-safe px-3 pt-2 z-40 shadow-[0_-8px_24px_rgba(0,0,0,0.06)]">
+      <div class="grid grid-cols-3 gap-1.5">
+        <button onclick="switchTab('today')" id="navToday" class="min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-brand-teal bg-brand-mint/70 transition">
+          <i class="fa-solid fa-calendar-day text-base"></i><span class="text-[11px] font-extrabold">Сегодня</span>
+        </button>
+        <button onclick="switchTab('timer')" id="navTimer" class="min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-400 transition">
+          <i class="fa-solid fa-stopwatch text-base"></i><span class="text-[11px] font-bold">Таймер</span>
+        </button>
+        <button onclick="switchTab('progress')" id="navProgress" class="min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-400 transition">
+          <i class="fa-solid fa-chart-line text-base"></i><span class="text-[11px] font-bold">Прогресс</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    // ==================== SVG-СЦЕНЫ ====================
+    function studioBackdrop(badgeText) {
+      return `
+        <defs>
+          <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#E6F1F5"/><stop offset="100%" stop-color="#F8FAFC"/>
+          </linearGradient>
+          <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#DCE7EB"/><stop offset="100%" stop-color="#CBD8DD"/>
+          </linearGradient>
+          <radialGradient id="glowSpot" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#F25C54" stop-opacity="0.75"/>
+            <stop offset="100%" stop-color="#F25C54" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="360" height="162" fill="url(#wallGrad)"/>
+        <rect x="0" y="162" width="360" height="58" fill="url(#floorGrad)"/>
+        <rect x="235" y="18" width="95" height="118" rx="8" fill="#FFFFFF" opacity="0.78"/>
+        <line x1="282.5" y1="18" x2="282.5" y2="136" stroke="#DCE7EB" stroke-width="3"/>
+        <line x1="235" y1="77" x2="330" y2="77" stroke="#DCE7EB" stroke-width="3"/>
+        <polygon points="58,196 302,196 286,174 74,174" fill="#F25C54" opacity="0.9"/>
+        <polygon points="58,196 302,196 302,200 58,200" fill="#D9433B"/>
+        <rect x="12" y="12" width="150" height="22" rx="11" fill="#09323D" opacity="0.86"/>
+        <text x="87" y="26.5" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800" font-family="Inter, sans-serif">${badgeText}</text>
+      `;
+    }
+
+    function drawCoachHead(hx, hy, facing = 1) {
+      return `
+        <g transform="translate(${hx}, ${hy}) scale(${facing}, 1)">
+          <path d="M-7 -6 C-18 -8, -22 4, -17 14 C-14 7, -11 1, -7 -1 Z" fill="#5C3A21"/>
+          <circle cx="-7" cy="-5" r="2.2" fill="#F25C54"/>
+          <circle cx="0" cy="0" r="9.5" fill="#F6C9AA"/>
+          <path d="M-9 -1 C-9 -10, 9 -10, 9 -1 C5 -5, -4 -5, -9 -1 Z" fill="#5C3A21"/>
+          <circle cx="4.5" cy="-1" r="1.2" fill="#1E293B"/>
+          <path d="M3.5 3.5 Q6 5 7.5 3" stroke="#D9433B" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        </g>
+      `;
+    }
+
+    const EXERCISE_SVGS = {
+      mon_1: () => `<svg viewBox="0 0 360 220">${studioBackdrop('ЯГОДИЦЫ + КОСЫЕ')}
+        <g class="pose-start" opacity="0.32">${drawCoachHead(115, 76, 1)}
+          <path d="M115 88 L110 128 L88 150 L92 184" stroke="#0F4C5C" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M110 128 L128 150 L126 184" stroke="#1A6B80" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M114 94 L126 80 L118 72" stroke="#0F4C5C" stroke-width="7" stroke-linecap="round" fill="none"/>
+        </g>
+        <g class="pose-peak anim-lift">
+          <circle cx="212" cy="118" r="16" fill="url(#glowSpot)" class="muscle-glow"/>
+          <circle cx="222" cy="96" r="15" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M212 114 L210 150 L210 185" stroke="#0F4C5C" stroke-width="11" stroke-linecap="round" fill="none"/>
+          <rect x="204" y="182" width="18" height="7" rx="3.5" fill="#09323D"/>
+          <path d="M214 114 L238 98 L234 134" stroke="#1A6B80" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="229" y="132" width="16" height="6.5" rx="3" fill="#F25C54"/>
+          <path d="M213 114 L218 74" stroke="#0F4C5C" stroke-width="14" stroke-linecap="round"/>
+          <path d="M218 78 L236 93 L224 70" stroke="#0F4C5C" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          ${drawCoachHead(220, 60, 1)}
+        </g>
+        <path d="M148 125 Q175 95 198 100" stroke="#F25C54" stroke-width="2.5" stroke-dasharray="4 3" fill="none" class="arrow-anim"/>
+        <polygon points="200,100 192,95 193,104" fill="#F25C54" class="arrow-anim"/>
+      </svg>`,
+
+      mon_2: () => `<svg viewBox="0 0 360 220">${studioBackdrop('ЯГОДИЦЫ + БЕДРО 90°')}
+        <g class="anim-bounce">
+          <circle cx="176" cy="126" r="18" fill="url(#glowSpot)" class="muscle-glow"/>
+          <circle cx="212" cy="145" r="16" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M174 116 L142 146 L114 176" stroke="#1A6B80" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="106" y="174" width="10" height="12" rx="3" fill="#09323D"/>
+          <path d="M178 116 L216 122 L216 184" stroke="#0F4C5C" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="210" y="182" width="19" height="7" rx="3.5" fill="#F25C54"/>
+          <path d="M176 116 L176 72" stroke="#0F4C5C" stroke-width="14.5" stroke-linecap="round"/>
+          <path d="M176 78 L194 94 L204 86" stroke="#0F4C5C" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          ${drawCoachHead(177, 58, 1)}
+        </g>
+        <path d="M165 168 L130 168" stroke="#F25C54" stroke-width="2.5" stroke-linecap="round" class="arrow-anim"/>
+        <polygon points="126,168 134,163 134,173" fill="#F25C54" class="arrow-anim"/>
+      </svg>`,
+
+      mon_3: () => `<svg viewBox="0 0 360 220">${studioBackdrop('ЯГОДИЦЫ • ПАУЗА 2 СЕК')}
+        <g class="anim-lift">
+          <circle cx="185" cy="134" r="22" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M116 182 L186 136" stroke="#0F4C5C" stroke-width="15" stroke-linecap="round"/>
+          <path d="M186 136 L234 134 L244 184" stroke="#0F4C5C" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="238" y="182" width="19" height="7" rx="3.5" fill="#09323D"/>
+          <path d="M126 181 L176 184" stroke="#1A6B80" stroke-width="7" stroke-linecap="round"/>
+          ${drawCoachHead(100, 178, 1)}
+        </g>
+        <path d="M186 168 L186 146" stroke="#F25C54" stroke-width="3" stroke-linecap="round" class="arrow-anim"/>
+        <polygon points="186,141 181,149 191,149" fill="#F25C54" class="arrow-anim"/>
+      </svg>`,
+
+      mon_4: () => `<svg viewBox="0 0 360 220">${studioBackdrop('НИЗ ЖИВОТА + КОР')}
+        <g class="anim-breath">
+          <circle cx="195" cy="138" r="20" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M168 124 L102 178" stroke="#1A6B80" stroke-width="10" stroke-linecap="round"/>
+          <rect x="95" y="176" width="9" height="11" rx="3" fill="#09323D"/>
+          <path d="M170 124 L214 144 L194 166" stroke="#0F4C5C" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="187" y="164" width="12" height="7" rx="3" fill="#F25C54"/>
+          <path d="M168 124 L238 116" stroke="#0F4C5C" stroke-width="14.5" stroke-linecap="round"/>
+          <path d="M236 118 L242 184" stroke="#0F4C5C" stroke-width="8.5" stroke-linecap="round"/>
+          ${drawCoachHead(254, 114, 1)}
+        </g>
+        <path d="M186 154 L222 146" stroke="#F25C54" stroke-width="2.5" stroke-linecap="round" class="arrow-anim"/>
+        <polygon points="227,145 218,142 220,151" fill="#F25C54" class="arrow-anim"/>
+      </svg>`,
+
+      mon_5: () => `<svg viewBox="0 0 360 220">${studioBackdrop('ВНУТРЕННЯЯ ЧАСТЬ БЕДРА')}
+        <g class="anim-bounce">
+          <circle cx="180" cy="136" r="24" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M180 120 L132 138 L124 185" stroke="#0F4C5C" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M180 120 L228 138 L236 185" stroke="#0F4C5C" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="110" y="182" width="18" height="7" rx="3.5" fill="#09323D"/>
+          <rect x="232" y="182" width="18" height="7" rx="3.5" fill="#09323D"/>
+          <path d="M180 120 L180 74" stroke="#0F4C5C" stroke-width="16" stroke-linecap="round"/>
+          <path d="M172 80 L166 98 L180 100 L194 98 L188 80" stroke="#1A6B80" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          ${drawCoachHead(180, 59, 1)}
+        </g>
+        <path d="M180 148 L180 168" stroke="#F25C54" stroke-width="2.5" stroke-linecap="round" class="arrow-anim"/>
+        <polygon points="180,173 175,165 185,165" fill="#F25C54" class="arrow-anim"/>
+      </svg>`,
+
+      wed_1: () => `<svg viewBox="0 0 360 220">${studioBackdrop('ГРУДЬ + ТРИЦЕПС')}
+        <rect x="224" y="132" width="66" height="11" rx="5" fill="#475569"/>
+        <rect x="234" y="143" width="8" height="44" rx="3" fill="#64748B"/>
+        <rect x="272" y="143" width="8" height="44" rx="3" fill="#64748B"/>
+        <g class="anim-bounce">
+          <circle cx="216" cy="112" r="18" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M104 182 L214 96" stroke="#0F4C5C" stroke-width="13.5" stroke-linecap="round"/>
+          <rect x="96" y="179" width="11" height="9" rx="3" fill="#09323D"/>
+          <path d="M210 100 L226 118 L244 132" stroke="#0F4C5C" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          ${drawCoachHead(226, 82, 1)}
+        </g>
+      </svg>`,
+
+      wed_2: () => `<svg viewBox="0 0 360 220">${studioBackdrop('МЫШЦЫ СПИНЫ + ОСАНКА')}
+        <g class="anim-lift">
+          <circle cx="195" cy="148" r="22" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M102 156 Q175 186 234 152" stroke="#0F4C5C" stroke-width="13.5" stroke-linecap="round" fill="none"/>
+          <rect x="92" y="150" width="14" height="7" rx="3" fill="#09323D"/>
+          <path d="M222 156 L194 142 L182 154" stroke="#1A6B80" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          ${drawCoachHead(246, 142, 1)}
+        </g>
+        <path d="M225 132 L195 132" stroke="#F25C54" stroke-width="2.5" stroke-linecap="round" class="arrow-anim"/>
+        <polygon points="190,132 198,127 198,137" fill="#F25C54" class="arrow-anim"/>
+      </svg>`,
+
+      wed_3: () => `<svg viewBox="0 0 360 220">${studioBackdrop('ТАЛИЯ + КОСЫЕ МЫШЦЫ')}
+        <g class="anim-breath">
+          <circle cx="176" cy="142" r="22" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M98 180 L174 140 L236 144" stroke="#0F4C5C" stroke-width="13.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="90" y="177" width="10" height="10" rx="3" fill="#09323D"/>
+          <path d="M234 146 L234 182 L258 182" stroke="#0F4C5C" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          ${drawCoachHead(252, 134, 1)}
+        </g>
+        <path d="M162 124 Q174 114 186 124" stroke="#F25C54" stroke-width="2.5" fill="none" class="arrow-anim"/>
+        <polygon points="189,126 181,126 186,119" fill="#F25C54" class="arrow-anim"/>
+      </svg>`,
+
+      wed_4: () => `<svg viewBox="0 0 360 220">${studioBackdrop('ТРИЦЕПС (ЗАДНЯЯ ЧАСТЬ РУК)')}
+        <rect x="94" y="128" width="66" height="11" rx="5" fill="#475569"/>
+        <rect x="104" y="139" width="8" height="48" rx="3" fill="#64748B"/>
+        <rect x="142" y="139" width="8" height="48" rx="3" fill="#64748B"/>
+        <g class="anim-bounce">
+          <circle cx="164" cy="116" r="16" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M150 128 L164 112 L176 102" stroke="#1A6B80" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M178 96 L178 142" stroke="#0F4C5C" stroke-width="14.5" stroke-linecap="round"/>
+          <path d="M178 142 L226 142 L226 185" stroke="#0F4C5C" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="220" y="182" width="19" height="7" rx="3.5" fill="#09323D"/>
+          ${drawCoachHead(180, 80, 1)}
+        </g>
+      </svg>`,
+
+      wed_5: () => `<svg viewBox="0 0 360 220">${studioBackdrop('ПЛЕЧИ + ПРЕСС + ПУЛЬС')}
+        <g>
+          <circle cx="212" cy="84" r="18" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M168 120 L144 148 L142 185" stroke="#1A6B80" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M174 120 L204 146 L204 185" stroke="#0F4C5C" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="136" y="182" width="18" height="7" rx="3.5" fill="#09323D"/>
+          <rect x="198" y="182" width="18" height="7" rx="3.5" fill="#F25C54"/>
+          <path d="M171 120 L174 76" stroke="#0F4C5C" stroke-width="15" stroke-linecap="round"/>
+          <g class="anim-punch">
+            <path d="M175 82 L234 82" stroke="#0F4C5C" stroke-width="8.5" stroke-linecap="round"/>
+            <circle cx="237" cy="82" r="5" fill="#F25C54"/>
+          </g>
+          ${drawCoachHead(176, 61, 1)}
+        </g>
+        <path d="M246 82 L268 82" stroke="#F25C54" stroke-width="2.5" stroke-linecap="round" class="arrow-anim"/>
+        <polygon points="273,82 265,77 265,87" fill="#F25C54" class="arrow-anim"/>
+      </svg>`,
+
+      fri_1: () => `<svg viewBox="0 0 360 220">${studioBackdrop('КАРДИО БЕЗ ПРЫЖКОВ')}
+        <g class="anim-breath">
+          <circle cx="180" cy="82" r="22" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M180 116 L152 184" stroke="#0F4C5C" stroke-width="10.5" stroke-linecap="round"/>
+          <path d="M180 116 L218 148 L224 184" stroke="#0F4C5C" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="142" y="182" width="17" height="7" rx="3.5" fill="#09323D"/>
+          <rect x="218" y="182" width="17" height="7" rx="3.5" fill="#F25C54"/>
+          <path d="M180 116 L180 72" stroke="#0F4C5C" stroke-width="15" stroke-linecap="round"/>
+          <path d="M174 78 L142 36" stroke="#0F4C5C" stroke-width="8" stroke-linecap="round"/>
+          <path d="M186 78 L218 36" stroke="#0F4C5C" stroke-width="8" stroke-linecap="round"/>
+          ${drawCoachHead(180, 57, 1)}
+        </g>
+        <path d="M234 168 L256 168" stroke="#F25C54" stroke-width="2.5" stroke-linecap="round" class="arrow-anim"/>
+        <polygon points="261,168 253,163 253,173" fill="#F25C54" class="arrow-anim"/>
+      </svg>`,
+
+      fri_2: () => `<svg viewBox="0 0 360 220">${studioBackdrop('ВСЁ ТЕЛО: НОГИ + ПЛЕЧИ')}
+        <g class="anim-bounce">
+          <circle cx="180" cy="126" r="20" fill="url(#glowSpot)" class="muscle-glow"/>
+          <circle cx="180" cy="54" r="18" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M174 124 L208 144 L206 184" stroke="#0F4C5C" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="200" y="182" width="19" height="7" rx="3.5" fill="#09323D"/>
+          <path d="M174 124 L182 80" stroke="#0F4C5C" stroke-width="15" stroke-linecap="round"/>
+          <path d="M182 82 L182 32" stroke="#0F4C5C" stroke-width="8.5" stroke-linecap="round"/>
+          <circle cx="182" cy="30" r="4.5" fill="#F25C54"/>
+          ${drawCoachHead(184, 65, 1)}
+        </g>
+        <path d="M204 56 L204 32" stroke="#F25C54" stroke-width="2.5" stroke-linecap="round" class="arrow-anim"/>
+        <polygon points="204,27 199,35 209,35" fill="#F25C54" class="arrow-anim"/>
+      </svg>`,
+
+      fri_3: () => `<svg viewBox="0 0 360 220">${studioBackdrop('ПЛОСКИЙ ЖИВОТ + ПЛЕЧИ')}
+        <g class="anim-breath">
+          <circle cx="185" cy="134" r="22" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M144 122 L226 122" stroke="#0F4C5C" stroke-width="15" stroke-linecap="round"/>
+          <path d="M224 124 L224 184" stroke="#0F4C5C" stroke-width="8.5" stroke-linecap="round"/>
+          <path d="M144 124 L144 166 L112 182" stroke="#0F4C5C" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="104" y="179" width="9" height="10" rx="3" fill="#F25C54"/>
+          ${drawCoachHead(242, 118, 1)}
+        </g>
+        <line x1="132" y1="168" x2="156" y2="168" stroke="#F25C54" stroke-width="2" stroke-dasharray="3 2"/>
+      </svg>`,
+
+      fri_4: () => `<svg viewBox="0 0 360 220">${studioBackdrop('ПРЕСС + КОСЫЕ МЫШЦЫ')}
+        <g class="anim-breath">
+          <circle cx="176" cy="150" r="22" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M126 144 Q158 182 192 164" stroke="#0F4C5C" stroke-width="14.5" stroke-linecap="round" fill="none"/>
+          <path d="M192 164 L256 136" stroke="#1A6B80" stroke-width="10" stroke-linecap="round"/>
+          <rect x="253" y="128" width="9" height="14" rx="3" fill="#09323D"/>
+          <path d="M192 164 L182 126 L216 122" stroke="#0F4C5C" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="214" y="115" width="9" height="14" rx="3" fill="#F25C54"/>
+          <path d="M128 142 L146 130 L124 126" stroke="#0F4C5C" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          ${drawCoachHead(116, 134, 1)}
+        </g>
+      </svg>`,
+
+      fri_5: () => `<svg viewBox="0 0 360 220">${studioBackdrop('FULL BODY • ЖИРОСЖИГАНИЕ')}
+        <g class="anim-breath">
+          <circle cx="176" cy="142" r="24" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M104 180 L236 116" stroke="#0F4C5C" stroke-width="14" stroke-linecap="round"/>
+          <rect x="96" y="177" width="10" height="10" rx="3" fill="#09323D"/>
+          <path d="M234 118 L238 184" stroke="#0F4C5C" stroke-width="8.5" stroke-linecap="round"/>
+          ${drawCoachHead(250, 108, 1)}
+        </g>
+        <path d="M138 172 L182 152" stroke="#F25C54" stroke-width="2.5" stroke-dasharray="4 3" class="arrow-anim"/>
+        <polygon points="186,150 177,149 181,157" fill="#F25C54" class="arrow-anim"/>
+      </svg>`,
+
+      yoga_pose: () => `<svg viewBox="0 0 360 220">${studioBackdrop('ЙОГА 09:40 • ЛИМФОДРЕНАЖ')}
+        <g class="anim-breath">
+          <circle cx="180" cy="112" r="26" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M180 116 L180 185" stroke="#0F4C5C" stroke-width="11" stroke-linecap="round"/>
+          <rect x="174" y="182" width="18" height="7" rx="3.5" fill="#09323D"/>
+          <path d="M180 118 L206 134 L183 146" stroke="#1A6B80" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M180 116 L180 72" stroke="#0F4C5C" stroke-width="14.5" stroke-linecap="round"/>
+          <path d="M174 78 L164 46 L180 28 L196 46 L186 78" stroke="#0F4C5C" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          ${drawCoachHead(180, 58, 1)}
+        </g>
+      </svg>`,
+
+      stretch_pose: () => `<svg viewBox="0 0 360 220">${studioBackdrop('РАСТЯЖКА + ВОССТАНОВЛЕНИЕ')}
+        <g class="anim-breath">
+          <circle cx="192" cy="156" r="22" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M138 178 L244 178" stroke="#0F4C5C" stroke-width="11" stroke-linecap="round"/>
+          <rect x="242" y="168" width="8" height="14" rx="3" fill="#09323D"/>
+          <path d="M138 178 Q154 140 184 136" stroke="#0F4C5C" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <path d="M178 138 L226 164" stroke="#1A6B80" stroke-width="7.5" stroke-linecap="round"/>
+          ${drawCoachHead(196, 128, 1)}
+        </g>
+      </svg>`,
+
+      cardio_walk: () => `<svg viewBox="0 0 360 220">${studioBackdrop('БЫСТРАЯ ХОДЬБА • 40–45 МИН')}
+        <g class="anim-lift">
+          <circle cx="180" cy="138" r="24" fill="url(#glowSpot)" class="muscle-glow"/>
+          <path d="M176 116 L146 182" stroke="#1A6B80" stroke-width="10.5" stroke-linecap="round"/>
+          <path d="M180 116 L214 182" stroke="#0F4C5C" stroke-width="11" stroke-linecap="round"/>
+          <rect x="136" y="180" width="17" height="7" rx="3.5" fill="#09323D"/>
+          <rect x="208" y="180" width="18" height="7" rx="3.5" fill="#F25C54"/>
+          <path d="M178 116 L182 72" stroke="#0F4C5C" stroke-width="14.5" stroke-linecap="round"/>
+          <path d="M181 78 L202 96 L216 86" stroke="#0F4C5C" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          ${drawCoachHead(184, 57, 1)}
+        </g>
+        <path d="M228 110 L256 110" stroke="#F25C54" stroke-width="2.5" stroke-linecap="round" class="arrow-anim"/>
+        <polygon points="261,110 253,105 253,115" fill="#F25C54" class="arrow-anim"/>
+      </svg>`
+    };
+
+    // Уникальные id для градиентов — иначе несколько SVG на странице делят один и тот же #glowSpot
+    let svgSeq = 0;
+    function getExerciseSvgMarkup(svgKey) {
+      const renderer = EXERCISE_SVGS[svgKey] || EXERCISE_SVGS.yoga_pose;
+      const uid = 'svg' + (++svgSeq);
+      return renderer()
+        .replace(/wallGrad/g, uid + 'wallGrad')
+        .replace(/floorGrad/g, uid + 'floorGrad')
+        .replace(/glowSpot/g, uid + 'glowSpot');
+    }
+
+    function withGlow(svgKey) { return getExerciseSvgMarkup(svgKey); }
+
+    // ==================== РАСПИСАНИЕ ====================
+    const PLAN_DATA = {
+      1: { id: 1, short: 'Пн', name: 'Понедельник', type: 'hiit', badge: 'Понедельник • Тренировка А',
+        title: 'Низ тела и глубокий кор',
+        desc: 'Включаем крупнейшие мышцы бёдер, ягодиц и пресса для максимального жиросжигания без прыжков.',
+        duration: '25–30 мин',
+        coachNote: '«Смотри на положение спины и колена тренера на схеме. Работаем без ударных прыжков, чтобы беречь колени».',
+        exercises: [
+          { id: 'mon_1', svgKey: 'mon_1', name: '1. Приседания с подъёмом колена к локтю',
+            muscles: 'Ягодицы • Бёдра • Косые мышцы живота',
+            steps: ['Поставь стопы чуть шире плеч, руки за головой.', 'На вдохе опустись в присед, отводя таз назад, спина прямая.', 'На мощном выдохе поднимись и потяни правое колено к левому локтю.'],
+            tip: 'Не округляй поясницу в нижней точке приседа.' },
+          { id: 'mon_2', svgKey: 'mon_2', name: '2. Обратные выпады поочерёдно',
+            muscles: 'Ягодицы • Задняя поверхность бедра',
+            steps: ['Встань ровно, руки перед грудью, взгляд вперёд.', 'Сделай широкий шаг назад, опуская колено почти до коврика (углы 90°).', 'Оттолкнись пяткой передней ноги и вернись в стойку.'],
+            tip: 'Шаг назад снимает нагрузку с коленного сустава при весе 85 кг.' },
+          { id: 'mon_3', svgKey: 'mon_3', name: '3. Ягодичный мостик с паузой наверху',
+            muscles: 'Большая ягодичная • Бицепс бедра',
+            steps: ['Ляг на спину, колени согнуты, стопы на ширине таза.', 'На выдохе вытолкни таз вверх до прямой линии от плеч до колен.', 'Задержись в верхней точке на 2 секунды, сильно сжав ягодицы.'],
+            tip: 'Не прогибай поясницу — подкрути таз слегка на себя.' },
+          { id: 'mon_4', svgKey: 'mon_4', name: '4. «Альпинист» в контролируемом темпе',
+            muscles: 'Нижний пресс • Глубокий кор • Плечи',
+            steps: ['Прими упор лёжа на прямых руках, ладони строго под плечами.', 'На выдохе плавно подтяни колено к груди без подпрыгивания.', 'Верни ногу назад и смени сторону в ровном ритме.'],
+            tip: 'Не поднимай таз «домиком» вверх и не провисай в пояснице.' },
+          { id: 'mon_5', svgKey: 'mon_5', name: '5. Плие-приседания (широкая стойка)',
+            muscles: 'Внутренняя поверхность бедра • Ягодицы',
+            steps: ['Поставь ноги максимально широко, носки разверни наружу на 45°.', 'Опустись вниз с вертикальной спиной, разводя колени по линии носков.', 'Вытолкни себя вверх пятками, напрягая внутреннюю часть бёдер.'],
+            tip: 'Корпус движется строго вертикально, без наклона вперёд.' }
+        ] },
+      2: { id: 2, short: 'Вт', name: 'Вторник', type: 'yoga', badge: 'Вторник • Йога по расписанию',
+        title: 'Йога в 09:40: Лимфодренаж и гибкость',
+        desc: 'Плановая практика по твоему графику для вывода лишней воды и снижения кортизола.',
+        duration: '60 мин',
+        coachNote: '«Утренняя йога в 09:40 запускает лимфоток после силовой понедельника и убирает отёчность».',
+        exercises: [
+          { id: 'tue_1', svgKey: 'yoga_pose', name: '1. Утренняя практика йоги (09:40)',
+            muscles: 'Позвоночник • Баланс • Лимфодренаж',
+            steps: ['Подготовь коврик и стакан воды за 10 минут до начала в 09:40.', 'Дыши глубоко через нос, удлиняя выдох в каждой асане.'],
+            tip: 'Не задерживай дыхание в силовых и балансовых позах.' },
+          { id: 'tue_2', svgKey: 'stretch_pose', name: '2. Вечерняя растяжка таза и спины (10 мин)',
+            muscles: 'Задняя поверхность бедра • Снятие зажимов',
+            steps: ['Сядь на коврик с прямой спиной и выполни мягкий наклон к ногам на выдохе.', 'Удерживай комфортное натяжение 40–60 секунд без рывков.'],
+            tip: 'Тянись животом к бёдрам, сохраняя спину ровной.' }
+        ] },
+      3: { id: 3, short: 'Ср', name: 'Среда', type: 'hiit', badge: 'Среда • Тренировка Б',
+        title: 'Верх тела, спина и осанка',
+        desc: 'Формируем красивый мышечный корсет спины, подтягиваем руки и грудь при высоком пульсе.',
+        duration: '25–30 мин',
+        coachNote: '«Подтянутая спина визуально сразу делает талию тоньше. В ударах держи живот жёстким».',
+        exercises: [
+          { id: 'wed_1', svgKey: 'wed_1', name: '1. Отжимания от опоры (скамья или диван)',
+            muscles: 'Грудные мышцы • Трицепс • Плечи',
+            steps: ['Упрись ладонями в край устойчивой опоры чуть шире плеч.', 'Вытяни тело в прямую линию, напряги пресс и ягодицы.', 'На вдохе согни локти под углом 45° к корпусу и выжми себя вверх.'],
+            tip: 'Не разводи локти строго в стороны под 90°.' },
+          { id: 'wed_2', svgKey: 'wed_2', name: '2. «Лодочка» с тягой рук к поясу',
+            muscles: 'Широчайшие мышцы спины • Осанка',
+            steps: ['Ляг на живот, взгляд направлен строго вниз в коврик.', 'На выдохе приподними грудь и подтяни локти к талии, сводя лопатки.', 'Зафиксируй напряжение в спине на 1 секунду и плавно опустись.'],
+            tip: 'Не запрокидывай голову назад — шея остаётся ровной.' },
+          { id: 'wed_3', svgKey: 'wed_3', name: '3. Планка на предплечьях с касанием бёдер',
+            muscles: 'Талия • Косые мышцы • Поперечная мышца',
+            steps: ['Встань в планку на предплечьях, локти строго под плечами.', 'Плавно поверни таз вправо, почти касаясь бедром коврика.', 'Вернись в центр и повтори в левую сторону.'],
+            tip: 'Не прогибай поясницу при поворотах таза.' },
+          { id: 'wed_4', svgKey: 'wed_4', name: '4. Обратные отжимания от стула или скамьи',
+            muscles: 'Трицепс • Задняя поверхность рук',
+            steps: ['Обопрись ладонями о край опоры по бокам от бёдер, колени под 90°.', 'На вдохе согни локти строго назад и опусти таз вниз.', 'На выдохе полностью выпрями руки.'],
+            tip: 'Держи спину близко к краю скамьи и не поднимай плечи к ушам.' },
+          { id: 'wed_5', svgKey: 'wed_5', name: '5. Боксёрские удары в полуприседе',
+            muscles: 'Плечи • Пресс • Кардио-пульс',
+            steps: ['Сядь в устойчивый полуприсед, жёстко зафиксировав пресс.', 'Наноси быстрые прямые удары кулаками вперёд с резким выдохом.'],
+            tip: 'Ноги и таз остаются неподвижными во время ударов.' }
+        ] },
+      4: { id: 4, short: 'Чт', name: 'Четверг', type: 'cardio', badge: 'Четверг • Активное кардио',
+        title: 'Быстрая ходьба 40–45 мин',
+        desc: 'Аэробное сжигание жира на комфортном пульсе без стресса для нервной системы.',
+        duration: '40–45 мин',
+        coachNote: '«Иди бодрым шагом и активно помогай согнутыми руками — это повышает расход калорий на 15%».',
+        exercises: [
+          { id: 'thu_1', svgKey: 'cardio_walk', name: '1. Интервальная быстрая ходьба (40 мин)',
+            muscles: 'Ягодицы • Ноги • Жиросжигание',
+            steps: ['Первые 5 минут иди в спокойном разминочном темпе.', 'Далее чередуй 4 минуты максимально быстрого шага и 1 минуту среднего.'],
+            tip: 'Не переходи на бег, чтобы избежать ударной нагрузки на колени.' },
+          { id: 'thu_2', svgKey: 'stretch_pose', name: '2. Лимфодренажная заминка после прогулки',
+            muscles: 'Снятие усталости ног • Восстановление',
+            steps: ['Выполни мягкую растяжку икроножных мышц и задней поверхности бедра 5 минут.'],
+            tip: 'Выпей 250–300 мл чистой воды после завершения ходьбы.' }
+        ] },
+      5: { id: 5, short: 'Пт', name: 'Пятница', type: 'hiit', badge: 'Пятница • Тренировка В',
+        title: 'Full Body: Тотальное жиросжигание',
+        desc: 'Максимальный расход калорий за 30 минут: работают все группы мышц в безопасном безпрыжковом формате.',
+        duration: '30 мин',
+        coachNote: '«В Джампинг Джеке и Бёрпи работаем быстрыми чёткими шагами без прыжков — пульс будет пиковым!»',
+        exercises: [
+          { id: 'fri_1', svgKey: 'fri_1', name: '1. «Джампинг Джек» без прыжков (шаги)',
+            muscles: 'Плечи • Бёдра • Кардио-разгон',
+            steps: ['Сделай быстрый широкий шаг в сторону, поднимая прямые руки над головой.', 'Без паузы вернись в центр и сделай шаг в другую сторону.'],
+            tip: 'Держи высокий темп шага и не бросай руки вниз.' },
+          { id: 'fri_2', svgKey: 'fri_2', name: '2. Присед + силовой жим рук вверх',
+            muscles: 'Ягодицы • Бёдра • Плечи • Спина',
+            steps: ['Опустись в присед до параллели бёдер с полом.', 'На мощном выдохе вытолкни себя вверх и с усилием выжми руки вертикально вверх.'],
+            tip: 'Не прогибай поясницу в верхней точке жима.' },
+          { id: 'fri_3', svgKey: 'fri_3', name: '3. «Медвежья походка» (колени 3 см от пола)',
+            muscles: 'Поперечная мышца (плоский живот) • Плечи',
+            steps: ['Встань на четвереньки и оторви колени от коврика всего на 3–4 см.', 'Сделай 2 коротких шага вперёд и 2 назад, удерживая спину абсолютно плоской.'],
+            tip: 'Не поднимай таз высоко вверх — колени парят над ковриком.' },
+          { id: 'fri_4', svgKey: 'fri_4', name: '4. Велосипед лёжа (подконтрольный)',
+            muscles: 'Прямая и косые мышцы пресса',
+            steps: ['Плотно прижми поясницу к коврику, пальцы у висков.', 'Потянись правым плечом к левому колену, вытягивая правую ногу под 45°.'],
+            tip: 'Не тяни шею руками — работай мышцами живота.' },
+          { id: 'fri_5', svgKey: 'fri_5', name: '5. Бёрпи без прыжка (выход в планку)',
+            muscles: 'Всё тело (Full Body) • Пиковый расход',
+            steps: ['Опустись в присед и поставь ладони на коврик.', 'Поочерёдно отшагни ногами в жёсткую планку, затем подшагни обратно и выпрямись.'],
+            tip: 'Фиксируй пресс в планке, не проваливая таз вниз.' }
+        ] },
+      6: { id: 6, short: 'Сб', name: 'Суббота', type: 'yoga', badge: 'Суббота • Йога по расписанию',
+        title: 'Йога в 09:40: Восстановление и баланс',
+        desc: 'Глубокая растяжка после пятничного Full Body и подготовка к воскресным контрольным замерам.',
+        duration: '60 мин',
+        coachNote: '«После утренней йоги в 09:40 сделай ужин лёгким и без лишней соли, чтобы утром увидеть чистый отвес».',
+        exercises: [
+          { id: 'sat_1', svgKey: 'yoga_pose', name: '1. Утренняя йога по расписанию (09:40)',
+            muscles: 'Гибкость • Баланс • Восстановление',
+            steps: ['Посети занятие по графику в 09:40, акцентируя вытяжение бёдер и спины.'],
+            tip: 'Работай плавно, без болевых ощущений.' },
+          { id: 'sat_2', svgKey: 'stretch_pose', name: '2. Мягкая раскрывающая растяжка (10 мин)',
+            muscles: 'Снятие мышечной скованности',
+            steps: ['Выполни спокойную растяжку сидя на коврике с глубоким дыханием.'],
+            tip: 'Отдохни и ложись спать до 23:00.' }
+        ] },
+      0: { id: 0, short: 'Вс', name: 'Воскресенье', type: 'rest', badge: 'Воскресенье • Отдых и замер',
+        title: 'Полное восстановление и замер прогресса',
+        desc: 'День отдыха от тренировок, прогулки и фиксации твоего веса и объёмов натощак.',
+        duration: 'Свободный день',
+        coachNote: '«Утром натощак взвесься и запиши результат во вкладку Прогресс. Сон 8 часов ускоряет жиросжигание!»',
+        exercises: [
+          { id: 'sun_1', svgKey: 'stretch_pose', name: '1. Утреннее контрольное взвешивание и замеры',
+            muscles: 'Контроль маршрута 85 → 75 кг',
+            steps: ['Сразу после пробуждения до завтрака и воды взвесься и измерь талию и бёдра.', 'Внеси цифры во вкладку «Прогресс» в нижней панели.'],
+            tip: 'Взвешивайся всегда в одно и то же утреннее время.' },
+          { id: 'sun_2', svgKey: 'cardio_walk', name: '2. Лёгкая прогулка на свежем воздухе (35 мин)',
+            muscles: 'Восстановление нервной системы',
+            steps: ['Прогуляйся в удовольствие в спокойном темпе без контроля пульса.'],
+            tip: 'Не устраивай интенсивных тренировок в день отдыха.' }
+        ] }
+    };
+
+    const WEEK_PROTOCOLS = {
+      1: { work: 40, rest: 20, rounds: 4, text: '40с работа / 20с отдых • 4 кр.' },
+      2: { work: 45, rest: 15, rounds: 4, text: '45с работа / 15с отдых • 4 кр.' },
+      3: { work: 45, rest: 15, rounds: 5, text: '45с работа / 15с отдых • 5 кр.' },
+      4: { work: 50, rest: 10, rounds: 4, text: '50с работа / 10с отдых • 4 кр.' }
+    };
+
+    const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+    const STORAGE_KEY = 'fitness_iphone_svg_v4';
+
+    let state = {
+      tab: 'today', selectedDay: new Date().getDay(), timerDay: 1, week: 1,
+      checkedEx: {}, completedDays: {}, weight: 85.0, history: [], sound: true,
+      water: 0, waterDay: ''
+    };
+
+    let timer = {
+      running: false, phase: 'ready', timeLeft: 40, totalTime: 40, round: 1,
+      exIndex: 0, interval: null, lastSvgKey: null, lastPhaseKey: null
+    };
+
+    let zoomCtx = null;
+    let audioCtx = null;
+
+    // ==================== ЗВУК ====================
+    function beep(freq = 660, dur = 0.15, type = 'sine', count = 1) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        for (let i = 0; i < count; i++) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.2);
+          gain.gain.setValueAtTime(0.24, audioCtx.currentTime + i * 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.2 + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.2);
+          osc.stop(audioCtx.currentTime + i * 0.2 + dur);
+        }
+      } catch (e) {}
+    }
+
+    // ==================== ХРАНИЛИЩЕ ====================
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+      const today = new Date().getDay();
+      state.selectedDay = today;
+      if ([1, 3, 5].includes(today)) state.timerDay = today;
+      const dk = new Date().toDateString();
+      if (state.waterDay !== dk) { state.water = 0; state.waterDay = dk; }
+    }
+
+    function saveStorage() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let toastTimeout = null;
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = text;
+      el.classList.remove('-translate-y-28', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('-translate-y-28', 'opacity-0'), 2400);
+    }
+
+    // ==================== НАВИГАЦИЯ ====================
+    function switchTab(tabName) {
+      state.tab = tabName;
+      document.getElementById('viewToday').classList.toggle('hidden', tabName !== 'today');
+      document.getElementById('viewTimer').classList.toggle('hidden', tabName !== 'timer');
+      document.getElementById('viewProgress').classList.toggle('hidden', tabName !== 'progress');
+
+      const map = { today: 'navToday', timer: 'navTimer', progress: 'navProgress' };
+      Object.keys(map).forEach(k => {
+        const btn = document.getElementById(map[k]);
+        const lbl = btn.querySelector('span');
+        if (k === tabName) {
+          btn.className = 'min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-brand-teal bg-brand-mint/80 transition';
+          lbl.className = 'text-[11px] font-extrabold';
+        } else {
+          btn.className = 'min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-400 transition';
+          lbl.className = 'text-[11px] font-bold';
+        }
+      });
+
+      if (tabName === 'today') renderTodayUI();       // фикс: обновляем чек-марки
+      if (tabName === 'timer') renderTimerUI();
+      if (tabName === 'progress') renderProgressUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== МОДАЛЬНОЕ ОКНО ====================
+    function openZoomModal(dayId, exIdx) {
+      const day = PLAN_DATA[dayId];
+      if (!day || !day.exercises[exIdx]) return;
+      const ex = day.exercises[exIdx];
+      zoomCtx = { dayId, exIdx };
+
+      document.getElementById('zoomTitle').textContent = ex.name;
+      document.getElementById('zoomMuscles').textContent = ex.muscles;
+      document.getElementById('zoomSvgHost').innerHTML = getExerciseSvgMarkup(ex.svgKey);
+      setZoomPhase('auto');
+
+      document.getElementById('zoomSteps').innerHTML = ex.steps.map((s, idx) => `
+        <li class="flex items-start gap-2">
+          <span class="w-4 h-4 rounded-full bg-brand-mint text-brand-teal font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+          <span>${s}</span>
+        </li>`).join('');
+
+      document.getElementById('zoomTip').innerHTML = `<strong>Техника:</strong> ${ex.tip}`;
+      document.getElementById('zoomTimerBtn').style.display = day.type === 'hiit' ? 'flex' : 'none';
+
+      const modal = document.getElementById('zoomModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function setZoomPhase(mode) {
+      const host = document.getElementById('zoomSvgHost');
+      host.classList.remove('phase-start', 'phase-peak');
+      if (mode === 'start') host.classList.add('phase-start');
+      if (mode === 'peak') host.classList.add('phase-peak');
+
+      ['Auto', 'Start', 'Peak'].forEach(name => {
+        const btn = document.getElementById(`phaseBtn${name}`);
+        const active = name.toLowerCase() === mode;
+        btn.className = active
+          ? 'py-2 rounded-xl text-[11px] font-extrabold bg-brand-teal text-white'
+          : 'py-2 rounded-xl text-[11px] font-bold text-slate-600';
+      });
+    }
+
+    function closeZoomModal() {
+      const modal = document.getElementById('zoomModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function startTimerFromZoom() {
+      if (!zoomCtx) return;
+      const { dayId, exIdx } = zoomCtx;
+      closeZoomModal();
+      state.timerDay = dayId;
+      resetTimer(true);
+      timer.exIndex = exIdx;
+      switchTab('timer');
+      startTimerRun();
+    }
+
+    function openTimerExerciseZoom() {
+      openZoomModal(state.timerDay, timer.exIndex);
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoomModal(); });
+
+    // ==================== ВКЛАДКА «СЕГОДНЯ» ====================
+    function renderDayPills() {
+      const row = document.getElementById('dayPillsRow');
+      const realToday = new Date().getDay();
+      row.innerHTML = '';
+      DAY_ORDER.forEach(d => {
+        const info = PLAN_DATA[d];
+        const selected = state.selectedDay === d;
+        const isToday = realToday === d;
+        const done = !!state.completedDays[`w${state.week}_d${d}`];
+        const btn = document.createElement('button');
+        btn.onclick = () => {
+          state.selectedDay = d;
+          if ([1, 3, 5].includes(d)) { state.timerDay = d; resetTimer(true); }
+          renderTodayUI();
+        };
+        btn.className = `min-w-[54px] flex-1 min-h-[46px] py-1.5 px-1.5 rounded-2xl border transition flex flex-col items-center justify-center ${
+          selected ? 'bg-white text-brand-tealDark border-white shadow-md' : 'bg-white/10 text-white border-white/10'}`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-1">
+            <span class="font-extrabold text-xs">${info.short}</span>
+            ${done ? '<i class="fa-solid fa-circle-check text-emerald-500 text-[9px]"></i>' : ''}
+          </div>
+          <span class="text-[8.5px] font-bold mt-0.5 ${selected ? 'text-brand-coral' : 'text-teal-100'}">
+            ${isToday ? 'СЕГОДНЯ' : (info.type === 'hiit' ? 'ВИИТ' : info.type === 'yoga' ? 'ЙОГА' : info.type === 'cardio' ? 'ХОДЬБА' : 'ОТДЫХ')}
+          </span>`;
+        row.appendChild(btn);
+      });
+    }
+
+    function renderWater() {
+      const dots = document.getElementById('waterDots');
+      if (!dots) return;
+      dots.innerHTML = '';
+      for (let i = 0; i < 8; i++) {
+        const on = i < state.water;
+        const b = document.createElement('button');
+        b.onclick = () => { state.water = (i + 1 === state.water) ? i : i + 1; saveStorage(); renderWater(); };
+        b.className = `h-9 rounded-xl flex items-center justify-center text-xs transition ${
+          on ? 'bg-brand-teal text-white' : 'bg-slate-100 text-slate-400'}`;
+        b.innerHTML = on ? '<i class="fa-solid fa-droplet"></i>' : '<i class="fa-regular fa-droplet"></i>';
+        dots.appendChild(b);
+      }
+      document.getElementById('waterCount').textContent = `${state.water} / 8`;
+    }
+
+    function setWeek(w) {
+      state.week = w; saveStorage(); resetTimer(true); renderTodayUI();
+      showToast(`Неделя ${w}: ${WEEK_PROTOCOLS[w].text}`);
+    }
+
+    function toggleExerciseDone(exId) {
+      state.checkedEx[exId] = !state.checkedEx[exId];
+      saveStorage(); renderTodayUI();
+    }
+
+    function toggleDayDone() {
+      const k = `w${state.week}_d${state.selectedDay}`;
+      state.completedDays[k] = !state.completedDays[k];
+      saveStorage(); renderTodayUI();
+      if (state.completedDays[k]) { beep(880, 0.2, 'triangle', 2); showToast('Отлично! День отмечен выполненным.'); }
+    }
+
+    function startCurrentDayInTimer() {
+      if ([1, 3, 5].includes(state.selectedDay)) state.timerDay = state.selectedDay;
+      resetTimer(true); switchTab('timer'); startTimerRun();
+    }
+
+    function renderTodayUI() {
+      renderDayPills();
+      renderWater();
+      const now = new Date();
+      document.getElementById('headerDateText').textContent = now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
+
+      const day = PLAN_DATA[state.selectedDay];
+      document.getElementById('dayBadge').textContent = day.badge;
+      document.getElementById('dayDuration').innerHTML = `<i class="fa-regular fa-clock mr-1"></i>${day.duration}`;
+      document.getElementById('dayTitle').textContent = day.title;
+      document.getElementById('dayDesc').textContent = day.desc;
+      document.getElementById('dayCoachNote').textContent = day.coachNote;
+
+      const dayDone = !!state.completedDays[`w${state.week}_d${state.selectedDay}`];
+      const heroActions = document.getElementById('dayHeroActions');
+      const weekCard = document.getElementById('weekCard');
+
+      if (day.type === 'hiit') {
+        weekCard.classList.remove('hidden');
+        document.querySelectorAll('.w-pill').forEach(btn => {
+          const w = Number(btn.dataset.w);
+          btn.className = w === state.week
+            ? 'w-pill py-2.5 rounded-xl text-xs font-extrabold bg-brand-teal text-white shadow-sm'
+            : 'w-pill py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+        });
+        document.getElementById('weekSummaryText').textContent = WEEK_PROTOCOLS[state.week].text;
+        heroActions.innerHTML = `
+          <button onclick="startCurrentDayInTimer()" class="flex-1 min-h-[48px] px-4 rounded-2xl bg-brand-coral active:bg-brand-coralDark text-white font-extrabold text-xs shadow-lg flex items-center justify-center gap-2">
+            <i class="fa-solid fa-play"></i> Запустить с таймером
+          </button>
+          <button onclick="toggleDayDone()" class="min-h-[48px] px-4 rounded-2xl ${dayDone ? 'bg-emerald-500 text-white' : 'bg-white/15 text-white'} font-bold text-xs flex items-center justify-center">
+            <i class="fa-solid ${dayDone ? 'fa-circle-check' : 'fa-check'}"></i>
+          </button>`;
+      } else {
+        weekCard.classList.add('hidden');
+        heroActions.innerHTML = `
+          <button onclick="toggleDayDone()" class="w-full min-h-[48px] px-4 rounded-2xl ${dayDone ? 'bg-emerald-500' : 'bg-brand-coral'} text-white font-extrabold text-xs shadow-lg flex items-center justify-center gap-2">
+            <i class="fa-solid ${dayDone ? 'fa-circle-check' : 'fa-check'}"></i>
+            <span>${dayDone ? 'День выполнен!' : 'Отметить день выполненным'}</span>
+          </button>`;
+      }
+
+      const list = document.getElementById('exerciseCardsList');
+      list.innerHTML = '';
+      let doneCount = 0;
+
+      day.exercises.forEach((ex, idx) => {
+        const isDone = !!state.checkedEx[ex.id];
+        if (isDone) doneCount++;
+        const card = document.createElement('article');
+        card.className = `rounded-3xl p-4 border shadow-sm space-y-3 transition ${isDone ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200/90'}`;
+        const stepsHtml = ex.steps.map((s, sIdx) => `
+          <li class="flex items-start gap-2 text-xs text-slate-700 leading-relaxed">
+            <span class="w-4 h-4 rounded-full bg-brand-mint text-brand-teal font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">${sIdx + 1}</span>
+            <span>${s}</span>
+          </li>`).join('');
+
+        card.innerHTML = `
+          <div class="svg-stage cursor-pointer" onclick="openZoomModal(${day.id}, ${idx})">
+            ${getExerciseSvgMarkup(ex.svgKey)}
+            <div class="absolute bottom-2.5 right-2.5 bg-white/95 text-brand-tealDark text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow flex items-center gap-1">
+              <i class="fa-solid fa-magnifying-glass-plus text-brand-coral"></i> Разбор фаз
+            </div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-brand-coral">${ex.muscles}</div>
+            <h4 class="text-base font-black leading-snug mt-0.5 ${isDone ? 'line-through text-slate-400' : 'text-slate-900'}">${ex.name}</h4>
+          </div>
+          <ul class="space-y-1.5">${stepsHtml}</ul>
+          <div class="text-[11px] text-rose-700 bg-rose-50 px-3 py-2 rounded-2xl flex items-start gap-2">
+            <i class="fa-solid fa-shield-heart text-rose-500 mt-0.5 shrink-0"></i>
+            <span><strong>Важно:</strong> ${ex.tip}</span>
+          </div>
+          <div class="flex items-center gap-2 pt-0.5">
+            ${day.type === 'hiit' ? `
+              <button onclick="jumpExToTimer(${day.id}, ${idx})" class="min-h-[48px] px-3.5 rounded-2xl bg-brand-mint active:bg-teal-100 text-brand-teal font-extrabold text-xs flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-stopwatch"></i> В таймер
+              </button>` : ''}
+            <button onclick="toggleExerciseDone('${ex.id}')" class="flex-1 min-h-[48px] px-4 rounded-2xl font-extrabold text-xs flex items-center justify-center gap-2 transition ${
+              isDone ? 'bg-emerald-500 text-white' : 'bg-brand-teal active:bg-brand-tealDark text-white'}">
+              <i class="fa-solid ${isDone ? 'fa-check-double' : 'fa-check'}"></i>
+              <span>${isDone ? 'Выполнено' : 'Отметить выполнение'}</span>
+            </button>
+          </div>`;
+        list.appendChild(card);
+      });
+
+      document.getElementById('dayExCounter').textContent = `${doneCount} / ${day.exercises.length}`;
+    }
+
+    // ==================== ТАЙМЕР ====================
+    function setTimerDay(d) { state.timerDay = d; saveStorage(); resetTimer(true); renderTimerUI(); }
+
+    function jumpExToTimer(d, idx) {
+      state.timerDay = d; resetTimer(true); timer.exIndex = idx; switchTab('timer'); renderTimerUI();
+    }
+
+    function toggleSound() {
+      state.sound = !state.sound; saveStorage(); renderTimerUI();
+      if (state.sound) beep(660, 0.12);
+    }
+
+    function toggleTimerRun() { timer.running ? pauseTimerRun() : startTimerRun(); }
+
+    function startTimerRun() {
+      const cfg = WEEK_PROTOCOLS[state.week];
+      if (timer.phase === 'ready' || timer.phase === 'done') {
+        timer.phase = 'work'; timer.round = 1; timer.exIndex = 0;   // фикс: сброс индекса
+        timer.timeLeft = cfg.work; timer.totalTime = cfg.work;
+        beep(880, 0.2, 'sine', 2);
+      } else {
+        beep(660, 0.12);
+      }
+      timer.running = true;
+      timer.lastPhaseKey = null;   // заставим перерисовать фазу
+      renderTimerUI();
+      clearInterval(timer.interval);
+      timer.interval = setInterval(onTimerTick, 1000);
+    }
+
+    function pauseTimerRun() {
+      timer.running = false; clearInterval(timer.interval); renderTimerUI();
+    }
+
+    function resetTimer(silent) {
+      timer.running = false; clearInterval(timer.interval);
+      const cfg = WEEK_PROTOCOLS[state.week];
+      timer.phase = 'ready'; timer.round = 1; timer.exIndex = 0;
+      timer.timeLeft = cfg.work; timer.totalTime = cfg.work;
+      timer.lastSvgKey = null; timer.lastPhaseKey = null;
+      renderTimerUI();
+      if (!silent) showToast('Таймер сброшен');
+    }
+
+    function onTimerTick() {
+      timer.timeLeft = Math.max(0, timer.timeLeft - 1);
+      if (timer.timeLeft > 0 && timer.timeLeft <= 3) beep(520, 0.1, 'sine', 1);
+      renderTimerUI();
+      if (timer.timeLeft <= 0) advanceTimerStep();
+    }
+
+    function advanceTimerStep() {
+      if (timer.phase === 'done') { resetTimer(true); return; }   // «Далее» после финиша = сброс
+
+      const day = PLAN_DATA[state.timerDay];
+      const cfg = WEEK_PROTOCOLS[state.week];
+      const count = day.exercises.length;
+
+      if (timer.phase === 'ready') {
+        timer.phase = 'work'; timer.timeLeft = cfg.work; timer.totalTime = cfg.work;
+        beep(880, 0.2, 'sine', 2);
+      } else if (timer.phase === 'work') {
+        const cur = day.exercises[timer.exIndex];
+        if (cur) { state.checkedEx[cur.id] = true; saveStorage(); }
+        if (timer.exIndex < count - 1) {
+          timer.phase = 'rest'; timer.timeLeft = cfg.rest; timer.totalTime = cfg.rest;
+          beep(440, 0.22, 'triangle', 1);
+        } else if (timer.round < cfg.rounds) {
+          timer.phase = 'round_rest'; timer.timeLeft = 60; timer.totalTime = 60;
+          beep(440, 0.25, 'triangle', 2);
+        } else {
+          timer.phase = 'done'; timer.running = false; timer.timeLeft = 0;
+          clearInterval(timer.interval);
+          beep(880, 0.25, 'sine', 3);
+          state.completedDays[`w${state.week}_d${state.timerDay}`] = true;
+          saveStorage();
+          showToast('Поздравляю! Тренировка завершена!');
+        }
+      } else if (timer.phase === 'rest') {
+        timer.exIndex++; timer.phase = 'work'; timer.timeLeft = cfg.work; timer.totalTime = cfg.work;
+        beep(880, 0.2, 'sine', 2);
+      } else if (timer.phase === 'round_rest') {
+        timer.round++; timer.exIndex = 0; timer.phase = 'work'; timer.timeLeft = cfg.work; timer.totalTime = cfg.work;
+        beep(880, 0.22, 'sine', 2);
+      }
+      renderTimerUI();
+    }
+
+    function renderTimerUI() {
+      document.querySelectorAll('.td-pill').forEach(btn => {
+        const d = Number(btn.dataset.td);
+        btn.className = d === state.timerDay
+          ? 'td-pill py-2.5 rounded-xl text-xs font-extrabold bg-brand-teal text-white shadow-sm'
+          : 'td-pill py-2.5 rounded-xl text-xs font-bold text-slate-600';
+      });
+
+      const day = PLAN_DATA[state.timerDay];
+      const cfg = WEEK_PROTOCOLS[state.week];
+      const box = document.getElementById('timerBox');
+      const phaseLbl = document.getElementById('timerPhaseLabel');
+
+      const m = Math.floor(timer.timeLeft / 60);
+      const s = timer.timeLeft % 60;
+      document.getElementById('timerClockDisplay').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('timerRoundLabel').textContent = `Круг ${timer.round} / ${cfg.rounds}`;
+      document.getElementById('timerExProgress').textContent = `Упражнение ${timer.exIndex + 1} из ${day.exercises.length}`;
+      document.getElementById('timerWeekLabel').textContent = state.week;
+
+      document.getElementById('soundBtn').innerHTML = state.sound
+        ? '<i class="fa-solid fa-volume-high text-xs"></i>'
+        : '<i class="fa-solid fa-volume-xmark text-xs opacity-60"></i>';
+
+      const pct = timer.totalTime > 0 ? Math.max(0, Math.min(100, (timer.timeLeft / timer.totalTime) * 100)) : 0;
+      document.getElementById('timerBarFill').style.width = `${pct}%`;
+
+      // фикс: классы фазы меняем только при изменении, иначе box-shadow пульс дёргается каждую секунду
+      const phaseKey = timer.phase + (timer.running ? '1' : '0');
+      if (phaseKey !== timer.lastPhaseKey) {
+        box.classList.remove('bg-brand-teal', 'bg-brand-coral', 'bg-emerald-600', 'bg-brand-tealDark', 'timer-pulse');
+        if (timer.phase === 'work') {
+          box.classList.add('bg-brand-coral');
+          if (timer.running) box.classList.add('timer-pulse');
+          phaseLbl.textContent = '🔥 РАБОТАЕМ!';
+        } else if (timer.phase === 'rest') {
+          box.classList.add('bg-emerald-600'); phaseLbl.textContent = '💨 ОТДЫХ • ГЛОТОК ВОДЫ';
+        } else if (timer.phase === 'round_rest') {
+          box.classList.add('bg-brand-tealDark'); phaseLbl.textContent = '⏱ ПАУЗА МЕЖДУ КРУГАМИ';
+        } else if (timer.phase === 'done') {
+          box.classList.add('bg-emerald-600'); phaseLbl.textContent = '🏆 ТРЕНИРОВКА ЗАВЕРШЕНА';
+        } else {
+          box.classList.add('bg-brand-teal'); phaseLbl.textContent = 'ГОТОВНОСТЬ К СТАРТУ';
+        }
+        timer.lastPhaseKey = phaseKey;
+      }
+
+      document.getElementById('timerMainIcon').className = timer.running ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+      document.getElementById('timerMainText').textContent = timer.running ? 'Пауза' : (timer.phase === 'ready' ? 'Старт' : 'Продолжить');
+
+      const cur = day.exercises[timer.exIndex];
+      const next = day.exercises[timer.exIndex + 1] || day.exercises[0];
+      if (cur) {
+        // фикс: SVG перерисовываем только при смене упражнения, иначе анимации сбрасываются каждую секунду
+        if (timer.lastSvgKey !== cur.svgKey) {
+          document.getElementById('timerSvgStage').innerHTML = getExerciseSvgMarkup(cur.svgKey);
+          timer.lastSvgKey = cur.svgKey;
+        }
+        document.getElementById('timerExTitle').textContent = cur.name;
+        document.getElementById('timerExHint').textContent = `${cur.steps[0]} ${cur.steps[1] || ''}`;
+      }
+      if (next) {
+        document.getElementById('timerNextLabel').textContent =
+          timer.exIndex < day.exercises.length - 1
+            ? next.name
+            : (timer.round < cfg.rounds ? `Отдых 60с → Круг ${timer.round + 1}` : 'Заминка и растяжка');
+      }
+    }
+
+    // ==================== ПРОГРЕСС ====================
+    const numOrNull = v => { const n = parseFloat(v); return isNaN(n) ? null : n; };
+
+    function saveMeasurementEntry() {
+      const w = parseFloat(document.getElementById('inpWeight').value);
+      const waist = document.getElementById('inpWaist').value;
+      const chest = document.getElementById('inpChest').value;
+      const hips = document.getElementById('inpHips').value;
+
+      if (isNaN(w) || w < 40 || w > 200) { showToast('Введи корректный вес в кг'); return; }
+
+      state.weight = w;
+      const dStr = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+      state.history.unshift({
+        date: dStr, weight: +w.toFixed(1),
+        waist: numOrNull(waist), chest: numOrNull(chest), hips: numOrNull(hips)
+      });
+      if (state.history.length > 10) state.history.pop();
+      saveStorage(); renderProgressUI();
+      showToast(`Записано: ${w.toFixed(1)} кг`);
+    }
+
+    function renderMeasureDelta() {
+      const el = document.getElementById('measureDelta');
+      if (!el) return;
+      if (state.history.length < 2) {
+        el.textContent = 'Запиши 2+ замера — покажу динамику в см.';
+        return;
+      }
+      const last = state.history[0];
+      const first = state.history[state.history.length - 1];
+      const parts = [];
+      const add = (a, b, label) => {
+        const x = numOrNull(a), y = numOrNull(b);
+        if (x != null && y != null) {
+          const v = (x - y).toFixed(1);
+          parts.push(`${label} ${v > 0 ? '+' : ''}${v} см`);
+        }
+      };
+      add(last.waist, first.waist, 'талия');
+      add(last.chest, first.chest, 'грудь');
+      add(last.hips, first.hips, 'бёдра');
+      el.innerHTML = parts.length ? `<strong>Динамика:</strong> ${parts.join(' • ')}` : 'Для динамики нужны числовые замеры.';
+    }
+
+    function renderProgressUI() {
+      const start = 85.0, target = 75.0;
+      const cur = Number(state.weight) || 85.0;
+      const lost = Math.max(0, start - cur);
+      const left = Math.max(0, cur - target);
+      const pct = Math.max(0, Math.min(100, Math.round((lost / (start - target)) * 100)));
+
+      const wEl = document.getElementById('inpWeight');
+      if (document.activeElement !== wEl) wEl.value = cur.toFixed(1);
+      document.getElementById('hdrWeight').textContent = cur.toFixed(1);
+      document.getElementById('hdrPct').textContent = `${pct}%`;
+      document.getElementById('progBadgePct').textContent = `${pct}%`;
+      document.getElementById('progLostKg').textContent = lost.toFixed(1);
+      document.getElementById('progLeftKg').textContent = left.toFixed(1);
+      document.getElementById('progNowKg').textContent = `${cur.toFixed(1)} кг`;
+      document.getElementById('progBarFill').style.width = `${Math.max(3, pct)}%`;
+
+      renderMeasureDelta();
+
+      const histEl = document.getElementById('historyList');
+      if (!state.history.length) {
+        histEl.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-2.5 bg-slate-50 rounded-2xl">Запиши стартовый вес 85.0 кг и объёмы</div>`;
+      } else {
+        histEl.innerHTML = state.history.map(item => `
+          <div class="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded-2xl border border-slate-100">
+            <span class="font-bold text-slate-500">${item.date}</span>
+            <span class="font-black text-brand-teal">${item.weight} кг</span>
+            <span class="text-[11px] text-slate-600">Г:${item.chest ?? '—'} • Т:${item.waist ?? '—'} • Б:${item.hips ?? '—'}</span>
+          </div>`).join('');
+      }
+
+      const matrix = document.getElementById('fourWeekMatrix');
+      matrix.innerHTML = '';
+      let doneDays = 0;
+      for (let w = 1; w <= 4; w++) {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-slate-50 px-3 py-2 rounded-2xl border border-slate-200/70';
+        const cells = [1, 2, 3, 4, 5, 6].map(d => {
+          const key = `w${w}_d${d}`;
+          const ok = !!state.completedDays[key];
+          if (ok) doneDays++;
+          return `<button onclick="toggleMatrixCell(${w}, ${d})" class="w-8 h-8 rounded-xl text-[10px] font-extrabold flex items-center justify-center transition ${
+            ok ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-200 text-slate-600'}">
+              ${ok ? '<i class="fa-solid fa-check"></i>' : PLAN_DATA[d].short}
+            </button>`;
+        }).join('');
+        row.innerHTML = `<span class="text-xs font-extrabold text-slate-700">Нед ${w}</span><div class="flex items-center gap-1">${cells}</div>`;
+        matrix.appendChild(row);
+      }
+      document.getElementById('daysDoneCounter').textContent = `${doneDays} / 24`;
+    }
+
+    function toggleMatrixCell(w, d) {
+      const key = `w${w}_d${d}`;
+      state.completedDays[key] = !state.completedDays[key];
+      saveStorage(); renderProgressUI(); renderDayPills();
+    }
+
+    window.onload = function () {
+      loadStorage();
+      renderProgressUI();
+      renderTimerUI();
+      switchTab(state.tab || 'today');   // фикс: восстанавливаем вкладку
+    };
+  </script>
+</body>
+</html>
